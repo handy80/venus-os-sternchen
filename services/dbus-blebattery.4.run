@@ -1,0 +1,23 @@
+#!/bin/sh
+
+# Forward signals to the child process
+trap 'kill -TERM $PID' TERM INT
+
+# Startup delay to prevent simultaneous BLE connection attempts (BlueZ InProgress collisions)
+# BMS 4: delay 16s — staggered across 6 instances (0s, 4s, 8s, 12s, 16s, 20s)
+sleep 16
+
+bluetoothctl disconnect 30:55:44:37:35:55 > /dev/null 2>&1
+
+# Start the main process
+exec 2>&1
+python /data/apps/dbus-serialbattery/dbus-serialbattery.py aiobmsble_topband_bms 30:55:44:37:35:55 &
+
+# Capture the PID of the child process
+PID=$!
+
+# Wait for the child process to exit
+wait $PID
+
+EXIT_STATUS=$?
+exit $EXIT_STATUS
