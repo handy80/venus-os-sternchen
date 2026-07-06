@@ -4,6 +4,27 @@ Alle Änderungen am Venus OS Setup für Wohnmobil Sternchen.
 
 ---
 
+## 2026-07-06 (Nachtrag)
+
+### Bekanntes Problem: bluetoothd-Zustand nach restart.sh
+
+Nach `bash /data/apps/dbus-serialbattery/restart.sh` können BMS-Prozesse hängen bleiben ohne sich auf dem dbus zu registrieren. Ursache: bluetoothd gerät durch den gleichzeitigen Stopp aller BLE-Verbindungen in einen inkonsistenten Zustand.
+
+**Lösung — nach jedem restart.sh zusätzlich ausführen:**
+```bash
+/etc/init.d/bluetooth stop && sleep 3 && /etc/init.d/bluetooth start
+```
+
+**Vollständiger Neustart-Befehl:**
+```bash
+bash /data/apps/dbus-serialbattery/restart.sh
+/etc/init.d/bluetooth stop && sleep 3 && /etc/init.d/bluetooth start
+sleep 30
+bash /data/apps/dbus-aggregate-batteries/restart.sh
+```
+
+---
+
 ## 2026-07-06
 
 ### dbus-serialbattery: Initiale Konfiguration
