@@ -1,3 +1,27 @@
+## 2026-07-14
+
+### Bugfix: MAX_CELL_VOLTAGE korrigiert — MPPTs wurden auf Float-Spannung begrenzt
+
+**Problem:** Die MPPTs lieferten deutlich weniger Leistung als möglich (5×200W String: ~300W statt 500-700W).
+
+**Ursache:** `MAX_CELL_VOLTAGE = 3.450V` (= 13.8V gesamt) entsprach der **Erhaltungsladespannung (Float)** der ective LC300L, nicht der Absorption-Spannung. Die MPPTs erhielten vom dbus-aggregator nur 13.8V als CVL — sie dachten permanent, die Batterien seien fast voll, und reduzierten den Ladestrom entsprechend.
+
+**Diagnose:** Laut ective LC300L Datenblatt:
+- Empfohlene Ladespannung (Absorption): **14,6V**
+- BMS Überladungsschutz: < 14,4V (3,6V/Zelle)
+- Erhaltungsladung (Float): 13,8V
+
+**Fix:**
+```
+MAX_CELL_VOLTAGE   = 3.600   (vorher: 3.450) → 14.4V Absorption
+FLOAT_CELL_VOLTAGE = 3.375   (unverändert)   → 13.5V Float
+CELL_VOLTAGES_WHILE_CHARGING = 3.650, 3.600, 3.575, 3.550, 3.375
+```
+
+**Ergebnis:** CVL sofort von 13.8V auf 14.4V auf allen BMS, Aggregator und MPPTs gesetzt. Morgen tagsüber prüfen ob die Leistung steigt.
+
+---
+
 # Changelog
 
 Alle Änderungen am Venus OS Setup für Wohnmobil Sternchen.
